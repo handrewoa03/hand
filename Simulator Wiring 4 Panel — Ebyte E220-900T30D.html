@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulator Wiring 4 Panel — Ebyte E220-900T30D</title>
+  <style>
+    /* ============================================================
+       ATURAN DASAR & SCROLL BEBAS TOTAL (DESKTOP & HP)
+       Tanpa height:100vh, h-screen, overflow:hidden pada root.
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: auto;
+      min-height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background-color: #f4f6f9;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    }
+
+    /* HEADER */
+    .site-header {
+      background-color: #1e293b;
+      color: #ffffff;
+      border-bottom: 1px solid #0f172a;
+      padding: 14px 16px;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header-title h1 {
+      margin: 0 0 3px;
+      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .header-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* NAVIGASI TAB */
+    .tab-bar {
+      background-color: #ffffff;
+      border-bottom: 1px solid #d5dce4;
+      padding: 0 16px;
+    }
+    .tab-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px 0;
+    }
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: 7px;
+      border: 1px solid #d5dce4;
+      background-color: #f8fafc;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover {
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+    .tab-btn.active {
+      background-color: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    /* KONTEN UTAMA & KARTU */
+    .main-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    .card {
+      background-color: #ffffff;
+      border: 1px solid #d5dce4;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .card-desc {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: #475569;
+    }
+
+    /* TOMBOL */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn:hover { background-color: #f1f5f9; }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+    .btn-primary { background-color: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .btn-primary:hover { background-color: #1d4ed8; }
+    .btn-danger { background-color: #dc2626; border-color: #dc2626; color: #ffffff; }
+    .btn-danger:hover { background-color: #b91c1c; }
+    .btn-success { background-color: #16a34a; border-color: #16a34a; color: #ffffff; }
+    .btn-success:hover { background-color: #15803d; }
+    .btn-amber { background-color: #d97706; border-color: #d97706; color: #ffffff; }
+    .btn-amber:hover { background-color: #b45309; }
+    .btn-hdr {
+      background-color: #334155;
+      border-color: #475569;
+      color: #ffffff;
+    }
+    .btn-hdr:hover { background-color: #475569; }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* BADGE */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background-color: #f1f5f9;
+      color: #334155;
+    }
+    .badge.ok { background-color: #dcfce7; border-color: #86efac; color: #166534; }
+    .badge.trip { background-color: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .badge.warn { background-color: #fef3c7; border-color: #fcd34d; color: #92400e; }
+    .badge.info { background-color: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+
+    /* WRAPPER SVG (SCROLL HORIZONTAL AMAN DI HP) */
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      border: 1px solid #d5dce4;
+      border-radius: 8px;
+      background-color: #fbfcfd;
+      padding: 6px;
+    }
+
+    /* ANIMASI SVG RINGAN */
+    @keyframes flowDash {
+      to { stroke-dashoffset: -28; }
+    }
+    .wire-flow {
+      stroke-dasharray: 8 6;
+      animation: flowDash 0.75s linear infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.9; }
+      50% { opacity: 0.3; }
+    }
+    .glow-pulse {
+      animation: pulseGlow 0.75s ease-in-out infinite;
+    }
+    @keyframes buzzerShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-1.5px, 0); }
+      75% { transform: translate(1.5px, 0); }
+    }
+    .buz-shake {
+      animation: buzzerShake 0.14s linear infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .click-item { cursor: pointer; }
+    .click-item:hover .hit-border {
+      stroke: #2563eb !important;
+      stroke-width: 2.5 !important;
+    }
+
+    /* PANEL DETAIL BAWAH SKEMATIK */
+    .detail-box {
+      margin-top: 12px;
+      border: 1px solid #d5dce4;
+      border-radius: 8px;
+      background-color: #f8fafc;
+      padding: 12px;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .detail-cell {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .detail-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .detail-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    /* CALLOUT */
+    .callout {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      border: 1px solid #cbd5e1;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    .callout.info {
+      background-color: #eff6ff;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+    }
+    .callout.warn {
+      background-color: #fffbeb;
+      border-color: #fcd34d;
+      color: #78350f;
+    }
+
+    /* TABEL RESPONSIF */
+    .tbl-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid #d5dce4;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 660px;
+      font-size: 12.5px;
+      background-color: #ffffff;
+    }
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background-color: #f1f5f9;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background-color: #f8fafc; }
+
+    /* EVENT LOG (HANYA KOTAK INI YANG SCROLL INTERNAL) */
+    .log-wrap {
+      max-height: 280px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid #d5dce4;
+      border-radius: 8px;
+    }
+    .log-wrap table {
+      min-width: 560px;
+    }
+
+    /* CHECKLIST */
+    .chk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 1px solid #d5dce4;
+      border-radius: 8px;
+      background-color: #ffffff;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .chk-item.done {
+      background-color: #f0fdf4;
+      border-color: #86efac;
+    }
+    .chk-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: #16a34a;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Elemen audio fallback HTML5 in-memory (Blob URL WAV 16-bit 8000 Hz) -->
+  <audio id="fallbackAudio" preload="auto"></audio>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-title">
+        <h1>Simulator Wiring 4 Panel — Ebyte E220-900T30D</h1>
+        <p class="header-sub mono">CH 70 (920,125 MHz) | Air Data Rate 2,4 kbps | Mode Normal M0=0, M1=0</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnTesBuzzer" class="btn btn-primary btn-sm" type="button">Tes Buzzer</button>
+        <button id="btnToggleSuara" class="btn btn-hdr btn-sm" type="button">Suara: Aktif</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGASI 4 TAB -->
+  <nav class="tab-bar">
+    <div class="tab-inner" role="tablist">
+      <button class="tab-btn" type="button" data-tab="tab-skematik">1. Diagram Skematik</button>
+      <button class="tab-btn active" type="button" data-tab="tab-simulator">2. Simulator Uji Panel</button>
+      <button class="tab-btn" type="button" data-tab="tab-pin">3. Pin &amp; Ferrule</button>
+      <button class="tab-btn" type="button" data-tab="tab-regbom">4. Register E220 &amp; BOM</button>
+    </div>
+  </nav>
+
+  <!-- KONTEN UTAMA -->
+  <main class="main-wrap">
+
+    <!-- ==========================================================
+         TAB 1: DIAGRAM SKEMATIK WIRING (DOKUMENTASI)
+         ========================================================== -->
+    <section id="tab-skematik" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Diagram Skematik Wiring (Box TX &rarr; Link RF &rarr; Box RX)</h2>
+            <p class="card-desc">Klik blok komponen atau kabel utama pada diagram untuk melihat detail pin, tegangan, warna kabel, dan kode label ferrule.</p>
+          </div>
+          <button id="btnResetDetail" class="btn btn-sm" type="button">Reset Pilihan</button>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="docSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 460" style="width:100%;min-width:960px;height:auto;display:block;">
+            <!-- ZONA BOX TX -->
+            <rect x="12" y="14" width="446" height="432" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2" stroke-dasharray="7 4" />
+            <text x="26" y="36" fill="#1e40af" font-size="13" font-weight="800">BOX TX — PANEL PENGIRIM</text>
+            <text x="26" y="51" fill="#64748b" font-size="10">PSU 12V &rarr; Buck 5V/2A &rarr; ESP32 TX &amp; E220-900T30D</text>
+
+            <!-- ZONA BOX RX -->
+            <rect x="652" y="14" width="456" height="432" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 4" />
+            <text x="666" y="36" fill="#991b1b" font-size="13" font-weight="800">BOX RX — PANEL MONITOR</text>
+            <text x="666" y="51" fill="#64748b" font-size="10">E220-900T30D &rarr; ESP32 RX &rarr; Relay 8-CH &rarr; Lampu &amp; Buzzer</text>
+
+            <!-- JALUR KABEL TX -->
+            <g class="click-item" data-id="doc-w-tx12">
+              <path d="M 184 96 L 222 96" fill="none" stroke="#dc2626" stroke-width="3" class="hit-border" />
+            </g>
+            <g class="click-item" data-id="doc-w-tx5">
+              <path d="M 380 96 L 418 96 L 418 332 L 398 332" fill="none" stroke="#d97706" stroke-width="3" class="hit-border" />
+            </g>
+            <g class="click-item" data-id="doc-w-p14">
+              <path d="M 118 205 L 146 205 M 118 225 L 146 225 M 118 245 L 146 245 M 118 265 L 146 265" fill="none" stroke="#7c3aed" stroke-width="2.2" class="hit-border" />
+            </g>
+            <g class="click-item" data-id="doc-w-opto">
+              <path d="M 244 205 L 274 205 M 244 225 L 274 225 M 244 245 L 274 245 M 244 265 L 274 265" fill="none" stroke="#2563eb" stroke-width="2.2" class="hit-border" />
+            </g>
+            <g class="click-item" data-id="doc-w-txuart">
+              <path d="M 332 308 L 332 330 M 356 308 L 356 330 M 380 308 L 380 330" fill="none" stroke="#0284c7" stroke-width="2.4" class="hit-border" />
+            </g>
+
+            <!-- BLOK TX -->
+            <g class="click-item" data-id="doc-tx-psu">
+              <rect x="26" y="66" width="158" height="62" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" class="hit-border" />
+              <text x="105" y="87" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="800">PSU 12V DC / 2A</text>
+              <text x="105" y="103" text-anchor="middle" fill="#334155" font-size="9.5" class="mono">+ Fuse 2A | Common GND</text>
+              <text x="105" y="117" text-anchor="middle" fill="#64748b" font-size="9">Suplai Box TX &amp; Input</text>
+            </g>
+
+            <g class="click-item" data-id="doc-tx-buck">
+              <rect x="222" y="66" width="158" height="62" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" class="hit-border" />
+              <text x="301" y="87" text-anchor="middle" fill="#92400e" font-size="11" font-weight="800">Buck Converter 5V/2A</text>
+              <text x="301" y="103" text-anchor="middle" fill="#334155" font-size="9.5" class="mono">LM2596 (set 5,0V DC)</text>
+              <text x="301" y="117" text-anchor="middle" fill="#b45309" font-size="9" font-weight="700">Puncak TX: 620 mA @30dBm</text>
+            </g>
+
+            <g class="click-item" data-id="doc-tx-in">
+              <rect x="26" y="156" width="92" height="148" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.8" class="hit-border" />
+              <text x="72" y="177" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="800">Kontak P1–P4</text>
+              <text x="72" y="191" text-anchor="middle" fill="#64748b" font-size="8.5">Dry Contact</text>
+              <text x="72" y="210" text-anchor="middle" fill="#1e293b" font-size="9.5" class="mono">P1 (NO/NC)</text>
+              <text x="72" y="230" text-anchor="middle" fill="#1e293b" font-size="9.5" class="mono">P2 (NO/NC)</text>
+              <text x="72" y="250" text-anchor="middle" fill="#1e293b" font-size="9.5" class="mono">P3 (NO/NC)</text>
+              <text x="72" y="270" text-anchor="middle" fill="#1e293b" font-size="9.5" class="mono">P4 (NO/NC)</text>
+              <text x="72" y="292" text-anchor="middle" fill="#64748b" font-size="8.5">4 Panel Listrik</text>
+            </g>
+
+            <g class="click-item" data-id="doc-tx-opto">
+              <rect x="146" y="156" width="98" height="148" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8" class="hit-border" />
+              <text x="195" y="177" text-anchor="middle" fill="#5b21b6" font-size="10.5" font-weight="800">PC817 4-CH</text>
+              <text x="195" y="191" text-anchor="middle" fill="#6d28d9" font-size="8.5">Isolasi Galvanik</text>
+              <text x="195" y="210" text-anchor="middle" fill="#1e293b" font-size="9.5" class="mono">IN1 &rarr; CH1</text>
+              <text x="195" y="230" text-anchor="middle" fill="#1e293b" font-size="9.5" class="mono">IN2 &rarr; CH2</text>
+              <text x="195" y="250" text-anchor="middle" fill="#1e293b" font-size="9.5" class="mono">IN3 &rarr; CH3</text>
+              <text x="195" y="270" text-anchor="middle" fill="#1e293b" font-size="9.5" class="mono">IN4 &rarr; CH4</text>
+              <text x="195" y="292" text-anchor="middle" fill="#64748b" font-size="8.5">12V &rarr; 3,3V</text>
+            </g>
+
+            <g class="click-item" data-id="doc-tx-esp">
+              <rect x="274" y="148" width="170" height="160" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" class="hit-border" />
+              <text x="359" y="169" text-anchor="middle" fill="#1e40af" font-size="10.5" font-weight="800">ESP32 DevKit V1 (TX)</text>
+              <text x="359" y="183" text-anchor="middle" fill="#475569" font-size="8.5">30-pin · Logika 3,3V</text>
+              <text x="284" y="204" fill="#1e293b" font-size="9" class="mono">IN : GPIO 32, 33, 25, 26</text>
+              <text x="284" y="222" fill="#1e293b" font-size="9" class="mono">TX2: GPIO 17 &rarr; RXD E220</text>
+              <text x="284" y="240" fill="#1e293b" font-size="9" class="mono">RX2: GPIO 16 &larr; TXD E220</text>
+              <text x="284" y="258" fill="#1e293b" font-size="9" class="mono">M0/M1: GPIO 18, 19 (GND)</text>
+              <text x="284" y="276" fill="#1e293b" font-size="9" class="mono">AUX: GPIO 4</text>
+              <text x="284" y="294" fill="#64748b" font-size="8.5">VIN: 5V | GND: Common</text>
+            </g>
+
+            <g class="click-item" data-id="doc-tx-e220">
+              <rect x="274" y="330" width="170" height="100" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8" class="hit-border" />
+              <text x="359" y="350" text-anchor="middle" fill="#166534" font-size="10.5" font-weight="800">Ebyte E220-900T30D TX</text>
+              <text x="284" y="368" fill="#1e293b" font-size="9" class="mono">1:M0  2:M1  3:RXD  4:TXD</text>
+              <text x="284" y="384" fill="#1e293b" font-size="9" class="mono">5:AUX 6:VCC 7:GND</text>
+              <text x="284" y="402" fill="#15803d" font-size="9" font-weight="700">Antena SMA-K 920 MHz 50Ω</text>
+              <text x="284" y="418" fill="#64748b" font-size="8.5">Mode 0: M0=0, M1=0 (Normal)</text>
+            </g>
+
+            <!-- TENGAH: LINK RF -->
+            <g class="click-item" data-id="doc-rf">
+              <path d="M 444 380 L 490 380 L 490 245" fill="none" stroke="#16a34a" stroke-width="2.6" />
+              <path d="M 666 380 L 620 380 L 620 245" fill="none" stroke="#16a34a" stroke-width="2.6" />
+              <path d="M 494 245 L 616 245" fill="none" stroke="#16a34a" stroke-width="3.2" class="wire-flow" />
+              <rect x="478" y="168" width="154" height="66" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" class="hit-border" />
+              <text x="555" y="189" text-anchor="middle" fill="#166534" font-size="11" font-weight="800">LINK RF LoRa</text>
+              <text x="555" y="206" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700" class="mono">CH 70 · 920,125 MHz</text>
+              <text x="555" y="222" text-anchor="middle" fill="#475569" font-size="9">2,4 kbps | Chip LLCC68</text>
+            </g>
+
+            <!-- JALUR KABEL RX -->
+            <g class="click-item" data-id="doc-w-rx12">
+              <path d="M 824 96 L 860 96" fill="none" stroke="#dc2626" stroke-width="3" class="hit-border" />
+            </g>
+            <g class="click-item" data-id="doc-w-rxuart">
+              <path d="M 724 308 L 724 330 M 748 308 L 748 330 M 772 308 L 772 330" fill="none" stroke="#0284c7" stroke-width="2.4" class="hit-border" />
+            </g>
+            <g class="click-item" data-id="doc-w-rxrly">
+              <path d="M 836 205 L 860 205 M 836 235 L 860 235 M 836 265 L 860 265" fill="none" stroke="#2563eb" stroke-width="2.2" class="hit-border" />
+            </g>
+            <g class="click-item" data-id="doc-w-rxout">
+              <path d="M 974 205 L 998 205 M 974 240 L 998 240 M 974 275 L 998 275" fill="none" stroke="#dc2626" stroke-width="2.2" class="hit-border" />
+            </g>
+
+            <!-- BLOK RX -->
+            <g class="click-item" data-id="doc-rx-psu">
+              <rect x="666" y="66" width="158" height="62" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" class="hit-border" />
+              <text x="745" y="87" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="800">PSU 12V DC / 2–3A</text>
+              <text x="745" y="103" text-anchor="middle" fill="#334155" font-size="9.5" class="mono">+ Fuse 2A | Common GND</text>
+              <text x="745" y="117" text-anchor="middle" fill="#64748b" font-size="9">Suplai Box RX &amp; Beban</text>
+            </g>
+
+            <g class="click-item" data-id="doc-rx-buck">
+              <rect x="860" y="66" width="158" height="62" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" class="hit-border" />
+              <text x="939" y="87" text-anchor="middle" fill="#92400e" font-size="11" font-weight="800">Buck Converter 5V/2A</text>
+              <text x="939" y="103" text-anchor="middle" fill="#334155" font-size="9.5" class="mono">LM2596 (set 5,0V DC)</text>
+              <text x="939" y="117" text-anchor="middle" fill="#64748b" font-size="9">ESP32, E220, Koil Relay</text>
+            </g>
+
+            <g class="click-item" data-id="doc-rx-esp">
+              <rect x="666" y="148" width="170" height="160" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" class="hit-border" />
+              <text x="751" y="169" text-anchor="middle" fill="#1e40af" font-size="10.5" font-weight="800">ESP32 DevKit V1 (RX)</text>
+              <text x="751" y="183" text-anchor="middle" fill="#475569" font-size="8.5">30-pin · Logika 3,3V</text>
+              <text x="676" y="203" fill="#1e293b" font-size="8.8" class="mono">E220: G16,17,18,19,4</text>
+              <text x="676" y="220" fill="#1e293b" font-size="8.8" class="mono">Rly 1–4: G23,22,21,14</text>
+              <text x="676" y="237" fill="#1e293b" font-size="8.8" class="mono">Rly 5–8: G27,26,25,33</text>
+              <text x="676" y="254" fill="#1e293b" font-size="8.8" class="mono">ACK: GPIO 32 (NO→GND)</text>
+              <text x="676" y="271" fill="#1e293b" font-size="8.8" class="mono">RST: GPIO 13 (NO→GND)</text>
+              <text x="676" y="294" fill="#64748b" font-size="8.5">VIN: 5V | GND: Common</text>
+            </g>
+
+            <g class="click-item" data-id="doc-rx-e220">
+              <rect x="666" y="330" width="170" height="100" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8" class="hit-border" />
+              <text x="751" y="350" text-anchor="middle" fill="#166534" font-size="10.5" font-weight="800">Ebyte E220-900T30D RX</text>
+              <text x="676" y="368" fill="#1e293b" font-size="9" class="mono">1:M0  2:M1  3:RXD  4:TXD</text>
+              <text x="676" y="384" fill="#1e293b" font-size="9" class="mono">5:AUX 6:VCC 7:GND</text>
+              <text x="676" y="402" fill="#15803d" font-size="9" font-weight="700">Antena SMA-K 920 MHz 50Ω</text>
+              <text x="676" y="418" fill="#64748b" font-size="8.5">Mode 0: M0=0, M1=0 (Normal)</text>
+            </g>
+
+            <g class="click-item" data-id="doc-rx-relay">
+              <rect x="860" y="148" width="114" height="196" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" class="hit-border" />
+              <text x="917" y="168" text-anchor="middle" fill="#991b1b" font-size="10" font-weight="800">Relay 8-CH 5V</text>
+              <text x="917" y="182" text-anchor="middle" fill="#b91c1c" font-size="8.5">Active-LOW</text>
+              <text x="868" y="202" fill="#1e293b" font-size="8.7" class="mono">CH1: Lampu P1</text>
+              <text x="868" y="218" fill="#1e293b" font-size="8.7" class="mono">CH2: Lampu P2</text>
+              <text x="868" y="234" fill="#1e293b" font-size="8.7" class="mono">CH3: Lampu P3</text>
+              <text x="868" y="250" fill="#1e293b" font-size="8.7" class="mono">CH4: Lampu P4</text>
+              <text x="868" y="266" fill="#1e293b" font-size="8.7" class="mono">CH5: Buzzer</text>
+              <text x="868" y="282" fill="#1e293b" font-size="8.7" class="mono">CH6: RF Loss</text>
+              <text x="868" y="298" fill="#1e293b" font-size="8.7" class="mono">CH7: Normal</text>
+              <text x="868" y="314" fill="#64748b" font-size="8.7" class="mono">CH8: Spare</text>
+            </g>
+
+            <g class="click-item" data-id="doc-rx-load">
+              <rect x="998" y="148" width="96" height="282" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" class="hit-border" />
+              <text x="1046" y="168" text-anchor="middle" fill="#92400e" font-size="9.5" font-weight="800">Indikator</text>
+              <text x="1046" y="182" text-anchor="middle" fill="#92400e" font-size="9.5" font-weight="800">&amp; Tombol</text>
+              <text x="1046" y="206" text-anchor="middle" fill="#dc2626" font-size="8.8" font-weight="700">Lampu P1–P4</text>
+              <text x="1046" y="220" text-anchor="middle" fill="#64748b" font-size="8">(Merah 12V)</text>
+              <text x="1046" y="248" text-anchor="middle" fill="#dc2626" font-size="8.8" font-weight="700">Buzzer Piezo</text>
+              <text x="1046" y="262" text-anchor="middle" fill="#64748b" font-size="8">(Alarm 12V)</text>
+              <text x="1046" y="290" text-anchor="middle" fill="#b45309" font-size="8.8" font-weight="700">RF Loss</text>
+              <text x="1046" y="304" text-anchor="middle" fill="#64748b" font-size="8">(Kuning 12V)</text>
+              <text x="1046" y="332" text-anchor="middle" fill="#15803d" font-size="8.8" font-weight="700">Normal</text>
+              <text x="1046" y="346" text-anchor="middle" fill="#64748b" font-size="8">(Hijau 12V)</text>
+              <line x1="1008" y1="364" x2="1084" y2="364" stroke="#cbd5e1" stroke-width="1" />
+              <text x="1046" y="386" text-anchor="middle" fill="#1e40af" font-size="8.8" font-weight="700">PB ACK</text>
+              <text x="1046" y="408" text-anchor="middle" fill="#334155" font-size="8.8" font-weight="700">PB RESET</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- PANEL DETAIL DI BAWAH DIAGRAM (BUKAN MODAL) -->
+        <div class="detail-box">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <strong id="detTitle" style="font-size:14px;color:#0f172a;">Pilih komponen atau jalur kabel pada diagram di atas</strong>
+            <span id="detFerrule" class="badge info mono">Ferrule: —</span>
+          </div>
+          <div class="detail-grid">
+            <div class="detail-cell"><div class="detail-lbl">Pin / Terminal</div><div id="detPin" class="detail-val mono">—</div></div>
+            <div class="detail-cell"><div class="detail-lbl">Tegangan / Sinyal</div><div id="detVolt" class="detail-val mono">—</div></div>
+            <div class="detail-cell"><div class="detail-lbl">Warna Kabel</div><div id="detColor" class="detail-val">—</div></div>
+            <div class="detail-cell"><div class="detail-lbl">Catatan</div><div id="detNote" class="detail-val" style="font-weight:500;color:#334155;">Klik blok atau jalur untuk membaca rincian koneksi.</div></div>
+          </div>
+        </div>
+
+        <div class="callout info">
+          <strong>Catatan Referensi GPIO:</strong> Pemetaan GPIO menggunakan referensi standar <strong>ESP32 DevKit V1 30-pin</strong> karena skema internal pengguna tidak terlampir; sesuaikan jika PCB memakai pin berbeda.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         TAB 2: SIMULATOR UJI PANEL (WIRING HIDUP + EVENT LOG)
+         ========================================================== -->
+    <section id="tab-simulator" class="tab-panel active">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Simulator Uji Panel Interaktif (Bentuk Wiring Hidup)</h2>
+            <p class="card-desc">Klik saklar P1–P4, Link RF, ACK, atau RESET langsung pada diagram wiring, atau gunakan tombol kontrol cepat di bawah.</p>
+          </div>
+          <div class="ctrl-row" style="margin-bottom:0;">
+            <span id="badgeSistem" class="badge ok">SISTEM: NORMAL</span>
+            <span id="badgeBuzzer" class="badge">BUZZER: MATI</span>
+            <span id="badgeRf" class="badge ok">RF: OK</span>
+          </div>
+        </div>
+
+        <!-- BARIS KONTROL CEPAT -->
+        <div class="ctrl-row">
+          <button id="btnTrip1" class="btn btn-sm btn-success" type="button">Trip P1: NORMAL</button>
+          <button id="btnTrip2" class="btn btn-sm btn-success" type="button">Trip P2: NORMAL</button>
+          <button id="btnTrip3" class="btn btn-sm btn-success" type="button">Trip P3: NORMAL</button>
+          <button id="btnTrip4" class="btn btn-sm btn-success" type="button">Trip P4: NORMAL</button>
+          <button id="btnRfToggle" class="btn btn-sm btn-amber" type="button">Putus Link RF</button>
+          <button id="btnAck" class="btn btn-sm btn-primary" type="button">ACK (Mute Buzzer)</button>
+          <button id="btnResetPanel" class="btn btn-sm" type="button">Reset Panel</button>
+        </div>
+
+        <!-- DIAGRAM WIRING INTERAKTIF REAL-TIME -->
+        <div class="svg-wrap">
+          <svg id="simSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 470" style="width:100%;min-width:980px;height:auto;display:block;">
+            <g id="simZones"></g>
+            <g id="simWires"></g>
+            <g id="simComps"></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- EVENT LOG (WIB) -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Event Log (WIB)</h2>
+            <p class="card-desc">Mencatat perubahan kontak P1–P4, status Link RF, ACK buzzer, dan validasi reset panel.</p>
+          </div>
+          <button id="btnClearLog" class="btn btn-sm" type="button">Hapus Log</button>
+        </div>
+        <div class="log-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:110px;">Waktu (WIB)</th>
+                <th style="width:80px;">Sumber</th>
+                <th style="width:105px;">Status</th>
+                <th>Pesan Kejadian</th>
+              </tr>
+            </thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         TAB 3: PIN & LABEL FERRULE
+         ========================================================== -->
+    <section id="tab-pin" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">1. Pinout Ebyte E220-900T30D &amp; Mode Operasi</h2>
+            <p class="card-desc">Gunakan Mode 3 untuk konfigurasi register (9600 bps, 8N1) — bukan mode milik seri E22.</p>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="margin-bottom:12px;">
+          <table>
+            <thead>
+              <tr><th>Pin</th><th>Nama</th><th>Fungsi</th><th>Koneksi Normal (Mode 0)</th><th>Koneksi Setting (Mode 3)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="mono"><strong>M0</strong></td><td>Pemilih Mode (bit 0)</td><td class="mono">GND (0) / GPIO 18</td><td class="mono">VCC (1)</td></tr>
+              <tr><td class="mono">2</td><td class="mono"><strong>M1</strong></td><td>Pemilih Mode (bit 1)</td><td class="mono">GND (0) / GPIO 19</td><td class="mono">VCC (1)</td></tr>
+              <tr><td class="mono">3</td><td class="mono"><strong>RXD</strong></td><td>Input UART TTL</td><td class="mono">ESP32 GPIO 17 (TX2)</td><td class="mono">TXD USB-to-TTL</td></tr>
+              <tr><td class="mono">4</td><td class="mono"><strong>TXD</strong></td><td>Output UART TTL</td><td class="mono">ESP32 GPIO 16 (RX2)</td><td class="mono">RXD USB-to-TTL</td></tr>
+              <tr><td class="mono">5</td><td class="mono"><strong>AUX</strong></td><td>Indikator Sibuk / Idle</td><td class="mono">ESP32 GPIO 4</td><td class="mono">Opsional (kosong)</td></tr>
+              <tr><td class="mono">6</td><td class="mono"><strong>VCC</strong></td><td>Catu Daya 3,0–5,5V DC</td><td class="mono">Buck +5,0V DC (+Elko)</td><td class="mono">5,0V DC (stabil)</td></tr>
+              <tr><td class="mono">7</td><td class="mono"><strong>GND</strong></td><td>Ground</td><td class="mono">Common GND</td><td class="mono">Common GND</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Mode E220</th><th>M0</th><th>M1</th><th>Keterangan</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Mode 0</strong></td><td class="mono">0 (GND)</td><td class="mono">0 (GND)</td><td>Normal — Kirim &amp; terima data transparan</td></tr>
+              <tr><td><strong>Mode 2</strong></td><td class="mono">0 (GND)</td><td class="mono">1 (VCC)</td><td>WOR <em>receiving mode</em></td></tr>
+              <tr><td><strong>Mode 3</strong></td><td class="mono">1 (VCC)</td><td class="mono">1 (VCC)</td><td>Konfigurasi Register 9600 bps 8N1 / Sleep (bukan Mode E22)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">2. Tabel Wiring Box TX (Panel Pengirim)</h2>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Dari</th><th>Ke</th><th>Sinyal / Tegangan</th><th>Warna Kabel</th><th>Label Ferrule</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">PSU 12V DC (+)</td><td class="mono">Fuse 2A &rarr; Buck LM2596 IN+</td><td class="mono">+12 V DC</td><td>Merah</td><td class="mono"><strong>TX-12V</strong></td></tr>
+              <tr><td class="mono">Buck LM2596 OUT+</td><td class="mono">ESP32 VIN &amp; E220 Pin 6 VCC</td><td class="mono">+5,0 V DC</td><td>Oranye</td><td class="mono"><strong>TX-5V</strong></td></tr>
+              <tr><td class="mono">Buck LM2596 OUT−</td><td class="mono">ESP32 GND, E220 GND, PC817 GND</td><td class="mono">0 V / GND</td><td>Hitam</td><td class="mono"><strong>TX-GND</strong></td></tr>
+              <tr><td class="mono">Panel 1–4 Kontak Kering</td><td class="mono">PC817 4-CH IN1–IN4</td><td class="mono">12 V DC Isolasi</td><td>Ungu</td><td class="mono"><strong>TX-P1..P4</strong></td></tr>
+              <tr><td class="mono">PC817 CH1–CH4 OUT</td><td class="mono">ESP32 TX GPIO 32, 33, 25, 26</td><td class="mono">3,3 V Logika</td><td>Ungu</td><td class="mono"><strong>TX-DI1..DI4</strong></td></tr>
+              <tr><td class="mono">ESP32 TX GPIO 17 (TX2)</td><td class="mono">E220 TX Pin 3 RXD</td><td class="mono">3,3 V UART</td><td>Biru</td><td class="mono"><strong>TX-TXD</strong></td></tr>
+              <tr><td class="mono">E220 TX Pin 4 TXD</td><td class="mono">ESP32 TX GPIO 16 (RX2)</td><td class="mono">3,3 V UART</td><td>Cyan</td><td class="mono"><strong>TX-RXD</strong></td></tr>
+              <tr><td class="mono">ESP32 TX GPIO 18 / 19</td><td class="mono">E220 TX Pin 1 M0 / Pin 2 M1</td><td class="mono">0 V (Mode 0)</td><td>Hitam / Biru</td><td class="mono"><strong>TX-M0 / M1</strong></td></tr>
+              <tr><td class="mono">E220 TX Pin 5 AUX</td><td class="mono">ESP32 TX GPIO 4</td><td class="mono">3,3 V Status</td><td>Abu-abu</td><td class="mono"><strong>TX-AUX</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">3. Tabel Wiring Box RX (Panel Monitor)</h2>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Dari</th><th>Ke</th><th>Sinyal / Tegangan</th><th>Warna Kabel</th><th>Label Ferrule</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">PSU 12V DC (+)</td><td class="mono">Fuse 2A &rarr; Buck IN+ &amp; COM Relay</td><td class="mono">+12 V DC</td><td>Merah</td><td class="mono"><strong>RX-12V</strong></td></tr>
+              <tr><td class="mono">Buck LM2596 OUT+</td><td class="mono">ESP32 VIN, E220 VCC, Koil Relay</td><td class="mono">+5,0 V DC</td><td>Oranye</td><td class="mono"><strong>RX-5V</strong></td></tr>
+              <tr><td class="mono">Buck LM2596 OUT−</td><td class="mono">ESP32 GND, E220 GND, Relay GND</td><td class="mono">0 V / GND</td><td>Hitam</td><td class="mono"><strong>RX-GND</strong></td></tr>
+              <tr><td class="mono">ESP32 RX GPIO 17 / 16</td><td class="mono">E220 RX RXD / TXD</td><td class="mono">3,3 V UART</td><td>Biru / Cyan</td><td class="mono"><strong>RX-TXD / RXD</strong></td></tr>
+              <tr><td class="mono">ESP32 RX GPIO 18 / 19 / 4</td><td class="mono">E220 RX M0 / M1 / AUX</td><td class="mono">0 V / 3,3 V</td><td>Hitam / Abu</td><td class="mono"><strong>RX-M0/M1/AUX</strong></td></tr>
+              <tr><td class="mono">ESP32 RX GPIO 23,22,21,14</td><td class="mono">Relay CH1–CH4 &rarr; Lampu Merah P1–P4</td><td class="mono">12 V DC Beban</td><td>Merah</td><td class="mono"><strong>RX-L1..L4</strong></td></tr>
+              <tr><td class="mono">ESP32 RX GPIO 27</td><td class="mono">Relay CH5 &rarr; Buzzer Piezo 12V</td><td class="mono">12 V DC Beban</td><td>Merah/Kuning</td><td class="mono"><strong>RX-BUZ</strong></td></tr>
+              <tr><td class="mono">ESP32 RX GPIO 26</td><td class="mono">Relay CH6 &rarr; Lampu Kuning RF Loss</td><td class="mono">12 V DC Beban</td><td>Kuning</td><td class="mono"><strong>RX-RF</strong></td></tr>
+              <tr><td class="mono">ESP32 RX GPIO 25</td><td class="mono">Relay CH7 &rarr; Lampu Hijau Normal</td><td class="mono">12 V DC Beban</td><td>Hijau</td><td class="mono"><strong>RX-OK</strong></td></tr>
+              <tr><td class="mono">ESP32 RX GPIO 33</td><td class="mono">Relay CH8 (Spare / Cadangan)</td><td class="mono">Active-LOW</td><td>Abu-abu</td><td class="mono"><strong>RX-SP</strong></td></tr>
+              <tr><td class="mono">Tombol ACK / Reset (NO)</td><td class="mono">ESP32 RX GPIO 32 / GPIO 13 &rarr; GND</td><td class="mono">3,3 V Pull-up</td><td>Biru / Putih</td><td class="mono"><strong>RX-ACK / RST</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         TAB 4: REGISTER E220, BOM & CHECKLIST
+         ========================================================== -->
+    <section id="tab-regbom" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Setting Register HEX Ebyte E220-900T30D (CH 70 / 920,125 MHz, 2,4 kbps)</h2>
+            <p class="card-desc">Pastikan antena SMA-K terpasang sebelum daya dinyalakan. Software resmi: <strong class="mono">RF_Setting(E220-RD)+V1.0</strong>.</p>
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Langkah</th><th>Perintah HEX</th><th>Balasan Diharapkan</th><th>Salin</th><th>Penjelasan</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Baca Awal (00H–05H)</td>
+                <td class="mono"><strong>C1 00 06</strong></td>
+                <td class="mono">C1 00 06 ...</td>
+                <td><button class="btn btn-sm btn-copy" type="button" data-hex="C1 00 06">Salin</button></td>
+                <td>Mencatat nilai awal register <code>00H–05H</code></td>
+              </tr>
+              <tr>
+                <td>2. Set CH 70 (920,125 MHz)</td>
+                <td class="mono"><strong>C0 04 01 46</strong></td>
+                <td class="mono">C1 04 01 46</td>
+                <td><button class="btn btn-sm btn-copy" type="button" data-hex="C0 04 01 46">Salin</button></td>
+                <td><code>REG2 (04H) = 0x46</code> &rarr; <code>850,125 + 70 &times; 1 = 920,125 MHz</code></td>
+              </tr>
+              <tr>
+                <td>3. Set 9600, 8N1, 2,4 kbps</td>
+                <td class="mono"><strong>C0 02 01 62</strong></td>
+                <td class="mono">C1 02 01 62</td>
+                <td><button class="btn btn-sm btn-copy" type="button" data-hex="C0 02 01 62">Salin</button></td>
+                <td><code>REG0 (02H) = 0x62</code> (biner <code>01100010</code>)</td>
+              </tr>
+              <tr>
+                <td>4. Verifikasi Akhir</td>
+                <td class="mono"><strong>C1 00 06</strong></td>
+                <td class="mono">byte-3=62, byte-5=46</td>
+                <td><button class="btn btn-sm btn-copy" type="button" data-hex="C1 00 06">Salin</button></td>
+                <td>Ulangi setelah <em>power cycle</em> di Mode 3</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <strong>Catatan Regulasi Indonesia (Permenkominfo Nomor 1 Tahun 2019):</strong> Pita LoRa berada pada <strong>920–923 MHz</strong> dengan batas daya <strong>&le; 20 dBm EIRP</strong> untuk <em>end-node/LPWAN</em> (dan <strong>400 mW / 26 dBm</strong> untuk <em>gateway/base station</em>). Pilihan daya pancar bit <code>1–0</code> pada register <code>REG1 (03H)</code>: <code>00</code> = <strong>30 dBm (1.000 mW)</strong>, <code>01</code> = <strong>27 dBm (501,19 mW)</strong>, <code>10</code> = <strong>24 dBm (251,19 mW)</strong>, <code>11</code> = <strong>21 dBm (125,89 mW)</strong>.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Daftar Komponen (BOM)</h2>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>No</th><th>Nama Komponen</th><th>Qty</th><th>Lokasi / Keterangan</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">1</td><td>Ebyte E220-900T30D</td><td class="mono">2 unit</td><td>1 Box TX, 1 Box RX</td></tr>
+              <tr><td class="mono">2</td><td>Antena LoRa 868/915 MHz SMA-K (50 &Omega;)</td><td class="mono">2 unit</td><td>1 Box TX, 1 Box RX</td></tr>
+              <tr><td class="mono">3</td><td>ESP32 DevKit V1 (30-pin)</td><td class="mono">2 unit</td><td>1 Box TX, 1 Box RX</td></tr>
+              <tr><td class="mono">4</td><td>Optocoupler PC817 4-CH</td><td class="mono">1 modul</td><td>Box TX (isolasi input P1–P4)</td></tr>
+              <tr><td class="mono">5</td><td>Modul Relay 8-CH 5 V (Active-LOW)</td><td class="mono">1 modul</td><td>Box RX (CH1–CH8)</td></tr>
+              <tr><td class="mono">6</td><td>PSU 12V DC &amp; Buck Converter 5V min. 2A</td><td class="mono">2 set</td><td>1 set Box TX, 1 set Box RX</td></tr>
+              <tr><td class="mono">7</td><td>Pilot Lamp Merah (4), Kuning (1), Hijau (1) 12V</td><td class="mono">6 pcs</td><td>Pintu depan Box RX</td></tr>
+              <tr><td class="mono">8</td><td>Buzzer Panel Alarm Piezo 12V</td><td class="mono">1 pcs</td><td>Pintu depan Box RX</td></tr>
+              <tr><td class="mono">9</td><td>Push Button NO (ACK &amp; Reset)</td><td class="mono">2 pcs</td><td>Box RX</td></tr>
+              <tr><td class="mono">10</td><td>Box Panel, Terminal Block, Ferrule &amp; Kabel NYAF</td><td class="mono">1 paket</td><td>Box TX &amp; Box RX</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Checklist Pra-Pasang</h2>
+            <p class="card-desc">Status centang tersimpan otomatis di browser Anda.</p>
+          </div>
+          <div class="ctrl-row" style="margin-bottom:0;">
+            <span id="chkBadge" class="badge ok mono">0 / 7</span>
+            <button id="btnResetChk" class="btn btn-sm" type="button">Reset Checklist</button>
+          </div>
+        </div>
+        <div id="chkList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         1. HELPER DOM AMAN (NULL-CHECK) & WAKTU WIB
+         ============================================================ */
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function nowWib() {
+        try {
+          return new Intl.DateTimeFormat('id-ID', {
+            timeZone: 'Asia/Jakarta',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          }).format(new Date()).replace(/\./g, ':');
+        } catch (e) {
+          var d = new Date();
+          return String(d.getHours()).padStart(2, '0') + ':' +
+                 String(d.getMinutes()).padStart(2, '0') + ':' +
+                 String(d.getSeconds()).padStart(2, '0');
+        }
+      }
+
+      /* ============================================================
+         2. MESIN AUDIO BUZZER PIEZO TUNGGAL & ANDAL
+         Web Audio API (square 2200 Hz, gain 0.18) + fallback Blob WAV
+         ============================================================ */
+      var Buzzer = {
+        ctx: null,
+        enabled: true,
+        running: false,
+        loopTimer: null,
+        wavUrl: '',
+
+        createWavBlobUrl: function () {
+          try {
+            var sr = 8000;
+            var samples = Math.floor(sr * 0.14); // bip 140 ms
+            var buf = new ArrayBuffer(44 + samples * 2);
+            var view = new DataView(buf);
+            var writeStr = function (off, str) {
+              for (var i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+            };
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + samples * 2, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sr, true);
+            view.setUint32(28, sr * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, samples * 2, true);
+            for (var n = 0; n < samples; n++) {
+              var s = Math.sin(2 * Math.PI * 2200 * (n / sr)) >= 0 ? 0.18 : -0.18;
+              view.setInt16(44 + n * 2, Math.floor(s * 32767), true);
+            }
+            return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+          } catch (e) {
+            return '';
+          }
+        },
+
+        init: function () {
+          this.wavUrl = this.createWavBlobUrl();
+          var el = byId('fallbackAudio');
+          if (el && this.wavUrl) {
+            try { el.src = this.wavUrl; } catch (e) {}
+          }
+        },
+
+        unlock: function () {
+          try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            if (!this.ctx) {
+              this.ctx = new AC();
+            }
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(function () {});
+            }
+          } catch (e) {}
+        },
+
+        beepOnce: function () {
+          try {
+            if (this.ctx && this.ctx.state === 'running') {
+              var t = this.ctx.currentTime;
+              var osc = this.ctx.createOscillator();
+              var gain = this.ctx.createGain();
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(2200, t);
+              gain.gain.setValueAtTime(0.18, t);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.14);
+              return;
+            }
+          } catch (e) {}
+
+          try {
+            var el = byId('fallbackAudio');
+            if (el && this.wavUrl) {
+              el.currentTime = 0;
+              el.play().catch(function () {});
+            }
+          } catch (e) {}
+        },
+
+        playDoubleBeep: function () {
+          var self = this;
+          self.beepOnce();
+          setTimeout(function () { self.beepOnce(); }, 250); // 140 ms ON + 110 ms OFF
+        },
+
+        startLoop: function () {
+          var self = this;
+          if (!self.enabled || self.running) return;
+          self.running = true;
+          self.playDoubleBeep();
+          self.loopTimer = setInterval(function () {
+            if (!self.enabled || !self.running) return;
+            self.playDoubleBeep();
+          }, 1040); // 140 + 110 + 140 + 650 ms
+        },
+
+        stopLoop: function () {
+          this.running = false;
+          if (this.loopTimer) {
+            clearInterval(this.loopTimer);
+            this.loopTimer = null;
+          }
+          try {
+            var el = byId('fallbackAudio');
+            if (el) { el.pause(); el.currentTime = 0; }
+          } catch (e) {}
+        }
+      };
+
+      /* ============================================================
+         3. STATE SIMULATOR & LOG KEJADIAN (LATCHING ALARM)
+         ============================================================ */
+      var state = {
+        inputTrip: [false, false, false, false], // status fisik saklar di BOX TX
+        latchTrip: [false, false, false, false], // status latch lampu merah di BOX RX
+        rfLoss: false,
+        buzzerAck: false,
+        logs: []
+      };
+
+      var docDetails = {
+        'doc-tx-psu':   { title: 'PSU 12V DC / 2A + Fuse 2A (Box TX)', ferrule: 'TX-12V', pin: 'L/N → +12V / GND', volt: '+12 V DC', color: 'Merah / Hitam', note: 'Catu daya utama Box TX menuju Buck Converter 5V/2A.' },
+        'doc-tx-buck':  { title: 'Buck Converter LM2596 5V / 2A (Box TX)', ferrule: 'TX-5V', pin: 'IN+ 12V → OUT+ 5,0V', volt: '+5,0 V DC', color: 'Oranye / Hitam', note: 'Wajib sanggup arus puncak pancar E220 sebesar 620 mA @ 30 dBm.' },
+        'doc-tx-in':    { title: 'Kontak Kering P1–P4 (Lapangan)', ferrule: 'TX-P1..P4', pin: 'NO/COM tiap panel', volt: '12 V DC', color: 'Ungu', note: 'Dari 4 panel listrik yang dimonitor.' },
+        'doc-tx-opto':  { title: 'Modul Optocoupler PC817 4-CH', ferrule: 'TX-DI1..DI4', pin: 'IN1–IN4 → CH1–CH4', volt: 'Isolasi 12V→3,3V', color: 'Ungu / Biru', note: 'Isolasi galvanik antara sinyal lapangan dan ESP32.' },
+        'doc-tx-esp':   { title: 'ESP32 DevKit V1 30-pin (Box TX)', ferrule: 'TX-ESP', pin: 'G32,33,25,26 | G16,17,18,19,4', volt: '3,3 V Logika', color: 'Multi', note: 'Membaca P1–P4 dan mengirim frame lewat UART2 ke E220.' },
+        'doc-tx-e220':  { title: 'Ebyte E220-900T30D (TX)', ferrule: 'TX-E220', pin: 'M0,M1,RXD,TXD,AUX,VCC,GND', volt: '5,0 V / 30 dBm', color: 'Hijau', note: 'Mode 0 Normal (M0=0, M1=0). Wajib pasang antena SMA-K 920 MHz.' },
+        'doc-rf':       { title: 'Link RF LoRa CH 70', ferrule: 'RF-CH70', pin: 'SMA-K 50Ω ↔ SMA-K 50Ω', volt: '920,125 MHz', color: 'Hijau', note: 'Air Data Rate 2,4 kbps, chip LLCC68.' },
+        'doc-rx-psu':   { title: 'PSU 12V DC / 2–3A + Fuse 2A (Box RX)', ferrule: 'RX-12V', pin: 'L/N → +12V / GND', volt: '+12 V DC', color: 'Merah / Hitam', note: 'Menyuplai Buck 5V serta beban lampu & buzzer 12V.' },
+        'doc-rx-buck':  { title: 'Buck Converter LM2596 5V / 2A (Box RX)', ferrule: 'RX-5V', pin: 'IN+ 12V → OUT+ 5,0V', volt: '+5,0 V DC', color: 'Oranye / Hitam', note: 'Menyuplai ESP32 RX, E220 RX, dan koil Relay 8-CH.' },
+        'doc-rx-esp':   { title: 'ESP32 DevKit V1 30-pin (Box RX)', ferrule: 'RX-ESP', pin: 'G16–19,4 | G23,22,21,14,27,26,25,33 | G32,13', volt: '3,3 V Logika', color: 'Multi', note: 'Mengatur logika latching alarm, ACK buzzer, dan Reset.' },
+        'doc-rx-e220':  { title: 'Ebyte E220-900T30D (RX)', ferrule: 'RX-E220', pin: 'M0,M1,RXD,TXD,AUX,VCC,GND', volt: '5,0 V DC', color: 'Hijau', note: 'Harus sekanal (CH 70) dan se-air-rate (2,4 kbps) dengan TX.' },
+        'doc-rx-relay': { title: 'Modul Relay 8-CH 5V (Active-LOW)', ferrule: 'RX-R1..R8', pin: 'IN1–IN8 → NO1–NO8', volt: '5V Koil / 12V', color: 'Merah / Biru', note: 'CH1–4 P1–P4, CH5 Buzzer, CH6 RF Loss, CH7 Normal, CH8 Spare.' },
+        'doc-rx-load':  { title: 'Indikator & Tombol Box RX', ferrule: 'RX-L1..RST', pin: 'Lampu 12V, Buzzer, ACK, Reset', volt: '12 V DC / 3,3 V', color: 'Multi', note: 'Panel depan pemantauan operator.' },
+        'doc-w-tx12':   { title: 'Kabel +12V Box TX', ferrule: 'TX-12V', pin: 'PSU (+) → Buck IN+', volt: '+12 V DC', color: 'Merah', note: 'Lewati Fuse 2A.' },
+        'doc-w-tx5':    { title: 'Kabel +5,0V Box TX', ferrule: 'TX-5V', pin: 'Buck OUT+ → ESP32 & E220 VCC', volt: '+5,0 V DC', color: 'Oranye', note: 'Pasang elko dekat kaki VCC–GND E220.' },
+        'doc-w-p14':    { title: 'Kabel Input Kontak P1–P4', ferrule: 'TX-P1..P4', pin: 'Kontak P1–P4 → PC817 IN1–IN4', volt: '12 V DC', color: 'Ungu', note: '4 jalur terpisah dari masing-masing panel.' },
+        'doc-w-opto':   { title: 'Kabel Output PC817 ke ESP32 TX', ferrule: 'TX-DI1..DI4', pin: 'PC817 CH1–CH4 → GPIO 32,33,25,26', volt: '3,3 V Logika', color: 'Biru', note: 'Sinyal digital terisolasi.' },
+        'doc-w-txuart': { title: 'Kabel UART2 & Mode (TX)', ferrule: 'TX-TXD/RXD', pin: 'GPIO 16,17,18,19,4 ↔ E220 TX', volt: '3,3 V UART', color: 'Biru / Cyan', note: 'TXD & RXD disilang.' },
+        'doc-w-rx12':   { title: 'Kabel +12V Box RX', ferrule: 'RX-12V', pin: 'PSU (+) → Buck IN+ & COM Relay', volt: '+12 V DC', color: 'Merah', note: 'Lewati Fuse 2A.' },
+        'doc-w-rxuart': { title: 'Kabel UART2 & Mode (RX)', ferrule: 'RX-TXD/RXD', pin: 'GPIO 16,17,18,19,4 ↔ E220 RX', volt: '3,3 V UART', color: 'Biru / Cyan', note: 'TXD & RXD disilang.' },
+        'doc-w-rxrly':  { title: 'Kabel Trigger Relay 8-CH', ferrule: 'RX-R1..R8', pin: 'ESP32 RX → IN1–IN8 Relay', volt: '3,3 V Active-LOW', color: 'Biru', note: '8 channel kontrol relay.' },
+        'doc-w-rxout':  { title: 'Kabel Beban Lampu & Buzzer', ferrule: 'RX-L1..OK', pin: 'NO1–NO7 Relay → Indikator 12V', volt: '12 V DC', color: 'Merah / Kuning / Hijau', note: 'Terhubung ke terminal negatif bersama (GND).' }
+      };
+
+      function addLog(src, status, msg) {
+        state.logs.unshift({ t: nowWib(), src: src, status: status, msg: msg });
+        if (state.logs.length > 60) state.logs.pop();
+        var body = byId('logBody');
+        if (!body) return;
+        body.innerHTML = state.logs.map(function (l) {
+          var cls = 'info';
+          if (l.status === 'TRIP' || l.status === 'RF LOSS') cls = 'trip';
+          else if (l.status === 'PERINGATAN' || l.status === 'ACK') cls = 'warn';
+          else if (l.status === 'NORMAL' || l.status === 'OK') cls = 'ok';
+          return '<tr>' +
+            '<td class="mono">' + l.t + '</td>' +
+            '<td class="mono" style="font-weight:800;">' + l.src + '</td>' +
+            '<td><span class="badge ' + cls + '">' + l.status + '</span></td>' +
+            '<td>' + l.msg + '</td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      function isAlarmActive() {
+        return state.rfLoss || state.latchTrip.some(Boolean);
+      }
+
+      function updateAudio() {
+        if (isAlarmActive() && !state.buzzerAck && Buzzer.enabled) {
+          Buzzer.startLoop();
+        } else {
+          Buzzer.stopLoop();
+        }
+      }
+
+      function syncTxToRx() {
+        if (state.rfLoss) return;
+        var newlyTripped = [];
+        for (var i = 0; i < 4; i++) {
+          if (state.inputTrip[i] && !state.latchTrip[i]) {
+            state.latchTrip[i] = true;
+            newlyTripped.push('P' + (i + 1));
+          }
+        }
+        if (newlyTripped.length > 0) {
+          state.buzzerAck = false;
+          addLog('SYS', 'TRIP', 'Sinkronisasi RF diterima: ' + newlyTripped.join(', ') + ' mengunci (LATCH) pada Box RX.');
+        }
+      }
+
+      function togglePanel(idx) {
+        Buzzer.unlock();
+        state.inputTrip[idx] = !state.inputTrip[idx];
+        var pName = 'P' + (idx + 1);
+        if (state.inputTrip[idx]) {
+          if (state.rfLoss) {
+            addLog(pName, 'PERINGATAN', 'Kontak ' + pName + ' TRIP di Box TX, tetapi tertahan karena Link RF sedang PUTUS.');
+          } else {
+            state.latchTrip[idx] = true;
+            state.buzzerAck = false;
+            addLog(pName, 'TRIP', 'Kontak ' + pName + ' menutup — Lampu Merah ' + pName + ' LATCH ON & Buzzer aktif.');
+          }
+        } else {
+          addLog(pName, 'NORMAL', 'Kontak ' + pName + ' kembali terbuka. Lampu ' + pName + ' tetap LATCH sampai tombol Reset ditekan.');
+        }
+        renderSim();
+      }
+
+      function toggleRf() {
+        Buzzer.unlock();
+        state.rfLoss = !state.rfLoss;
+        if (state.rfLoss) {
+          state.buzzerAck = false;
+          addLog('RF', 'RF LOSS', 'Link RF LoRa terputus — Lampu Kuning CH6 ON & Buzzer aktif.');
+        } else {
+          addLog('RF', 'OK', 'Link RF LoRa pulih kembali (CH 70 / 920,125 MHz).');
+          syncTxToRx();
+        }
+        renderSim();
+      }
+
+      function doAck() {
+        Buzzer.unlock();
+        if (!isAlarmActive()) {
+          addLog('ACK', 'OK', 'Tidak ada alarm aktif untuk di-ACK.');
+          return;
+        }
+        state.buzzerAck = true;
+        Buzzer.stopLoop();
+        addLog('ACK', 'ACK', 'Buzzer dimatikan (ACK). Lampu trip / RF Loss tetap menyala sampai normal & di-reset.');
+        renderSim();
+      }
+
+      function doReset() {
+        Buzzer.unlock();
+        // Reset penuh: kembalikan input P1–P4, latch RX, status RF, dan ACK ke kondisi normal
+        state.inputTrip = [false, false, false, false];
+        state.latchTrip = [false, false, false, false];
+        state.rfLoss = false;
+        state.buzzerAck = false;
+        Buzzer.stopLoop();
+        addLog('RST', 'NORMAL', 'Reset panel berhasil — P1–P4, Link RF, lampu trip, dan buzzer kembali normal (Lampu Hijau Normal ON).');
+        renderSim();
+      }
+
+      /* ============================================================
+         4. RENDER DIAGRAM WIRING INTERAKTIF TAB 2 (1120 x 470)
+         ============================================================ */
+      var NS = 'http://www.w3.org/2000/svg';
+      function elSvg(tag, attrs) {
+        var n = document.createElementNS(NS, tag);
+        if (attrs) {
+          for (var k in attrs) {
+            if (Object.prototype.hasOwnProperty.call(attrs, k)) n.setAttribute(k, attrs[k]);
+          }
+        }
+        return n;
+      }
+      function txtSvg(parent, x, y, text, opts) {
+        opts = opts || {};
+        var t = elSvg('text', {
+          x: x, y: y,
+          fill: opts.fill || '#0f172a',
+          'font-size': opts.size || 10,
+          'font-weight': opts.weight || 400,
+          'text-anchor': opts.anchor || 'start'
+        });
+        if (opts.mono) t.setAttribute('font-family', 'ui-monospace, Menlo, Consolas, monospace');
+        t.textContent = text;
+        parent.appendChild(t);
+        return t;
+      }
+
+      function renderSimSvg() {
+        var gZ = byId('simZones');
+        var gW = byId('simWires');
+        var gC = byId('simComps');
+        if (!gZ || !gW || !gC) return;
+        gZ.innerHTML = ''; gW.innerHTML = ''; gC.innerHTML = '';
+
+        var anyLatch = state.latchTrip.some(Boolean);
+        var alarmOn = isAlarmActive();
+        var buzActive = alarmOn && !state.buzzerAck;
+        var normalOn = !anyLatch && !state.rfLoss;
+
+        var drawWire = function (d, active, colOn, w) {
+          if (active) {
+            gW.appendChild(elSvg('path', { d: d, fill: 'none', stroke: colOn, 'stroke-width': (w || 2.4) + 1, opacity: '0.28', 'stroke-linecap': 'round' }));
+            gW.appendChild(elSvg('path', { d: d, fill: 'none', stroke: colOn, 'stroke-width': w || 2.4, 'stroke-linecap': 'round', class: 'wire-flow' }));
+          } else {
+            gW.appendChild(elSvg('path', { d: d, fill: 'none', stroke: '#cbd5e1', 'stroke-width': (w || 2.4) - 0.5, 'stroke-linecap': 'round' }));
+          }
+        };
+
+        // ZONA BOX TX & BOX RX
+        gZ.appendChild(elSvg('rect', { x: 12, y: 12, width: 422, height: 446, rx: 10, fill: '#ffffff', stroke: '#2563eb', 'stroke-width': 2, 'stroke-dasharray': '7 4' }));
+        txtSvg(gZ, 26, 34, 'BOX TX — INPUT P1–P4 & PENGIRIM', { fill: '#1e40af', size: 12, weight: 800 });
+
+        gZ.appendChild(elSvg('rect', { x: 642, y: 12, width: 466, height: 446, rx: 10, fill: '#ffffff', stroke: '#dc2626', 'stroke-width': 2, 'stroke-dasharray': '7 4' }));
+        txtSvg(gZ, 656, 34, 'BOX RX — RELAY 8-CH, LAMPU, BUZZER & ACK/RESET', { fill: '#991b1b', size: 12, weight: 800 });
+
+        // Rel +12V TX
+        gW.appendChild(elSvg('path', { d: 'M 28 380 L 28 112', fill: 'none', stroke: '#dc2626', 'stroke-width': 2.6 }));
+        txtSvg(gZ, 28, 66, '+12V', { fill: '#dc2626', size: 8.5, weight: 800, anchor: 'middle', mono: true });
+
+        // Blok PC817 4-CH
+        gC.appendChild(elSvg('rect', { x: 162, y: 74, width: 76, height: 224, rx: 7, fill: '#f5f3ff', stroke: '#7c3aed', 'stroke-width': 1.8 }));
+        txtSvg(gC, 200, 92, 'PC817', { fill: '#5b21b6', size: 10, weight: 800, anchor: 'middle' });
+        txtSvg(gC, 200, 104, '4-CH Opto', { fill: '#6d28d9', size: 8, anchor: 'middle' });
+
+        // Blok ESP32 TX
+        gC.appendChild(elSvg('rect', { x: 274, y: 74, width: 144, height: 224, rx: 7, fill: '#eff6ff', stroke: '#2563eb', 'stroke-width': 1.8 }));
+        txtSvg(gC, 346, 92, 'ESP32 TX', { fill: '#1e40af', size: 10.5, weight: 800, anchor: 'middle' });
+        txtSvg(gC, 346, 104, 'DevKit V1 (3,3V)', { fill: '#475569', size: 8, anchor: 'middle' });
+
+        // Status 1/0 di ESP32 TX
+        for (var i = 0; i < 4; i++) {
+          var y = 126 + i * 44;
+          var act = state.inputTrip[i];
+
+          // Kawat dari rel +12V ke saklar NO
+          gW.appendChild(elSvg('line', { x1: 28, y1: y, x2: 52, y2: y, stroke: '#dc2626', 'stroke-width': 2.2 }));
+          drawWire('M 102 ' + y + ' L 162 ' + y, act, '#dc2626', 2.4);
+          drawWire('M 238 ' + y + ' L 274 ' + y, act, '#7c3aed', 2.4);
+
+          // Saklar NO interaktif P1–P4
+          (function (idx, yy, isT) {
+            var sw = elSvg('g', { class: 'click-item' });
+            sw.appendChild(elSvg('rect', {
+              x: 42, y: yy - 20, width: 92, height: 40, rx: 6,
+              fill: isT ? '#fef2f2' : '#f8fafc',
+              stroke: isT ? '#dc2626' : '#94a3b8',
+              'stroke-width': isT ? 2 : 1.3,
+              class: 'hit-border'
+            }));
+            txtSvg(sw, 50, yy - 7, 'P' + (idx + 1), { fill: '#0f172a', size: 9.5, weight: 800 });
+            txtSvg(sw, 127, yy - 7, isT ? 'TRIP' : 'NORM', { fill: isT ? '#dc2626' : '#16a34a', size: 7.8, weight: 800, anchor: 'end' });
+            sw.appendChild(elSvg('circle', { cx: 52, cy: yy, r: 3, fill: '#dc2626' }));
+            sw.appendChild(elSvg('circle', { cx: 102, cy: yy, r: 3, fill: isT ? '#dc2626' : '#64748b' }));
+            if (isT) {
+              sw.appendChild(elSvg('line', { x1: 52, y1: yy, x2: 102, y2: yy, stroke: '#dc2626', 'stroke-width': 3 }));
+            } else {
+              sw.appendChild(elSvg('line', { x1: 52, y1: yy, x2: 96, y2: yy - 10, stroke: '#475569', 'stroke-width': 2.2 }));
+            }
+            sw.addEventListener('click', function () { togglePanel(idx); });
+            gC.appendChild(sw);
+          })(i, y, act);
+
+          // LED PC817
+          if (act) {
+            gC.appendChild(elSvg('circle', { cx: 184, cy: y, r: 7, fill: '#fca5a5', class: 'glow-pulse' }));
+          }
+          gC.appendChild(elSvg('circle', { cx: 184, cy: y, r: 4, fill: act ? '#dc2626' : '#cbd5e1', stroke: '#64748b', 'stroke-width': 0.8 }));
+          txtSvg(gC, 214, y + 3, 'CH' + (i + 1), { fill: '#334155', size: 8, mono: true, anchor: 'middle' });
+
+          // Nilai P1..P4 = 1/0 di ESP32 TX
+          gC.appendChild(elSvg('rect', { x: 288, y: y - 12, width: 116, height: 24, rx: 5, fill: act ? '#fee2e2' : '#f1f5f9', stroke: act ? '#ef4444' : '#cbd5e1', 'stroke-width': 1 }));
+          txtSvg(gC, 346, y + 4, 'P' + (i + 1) + ' = ' + (act ? '1 (TRIP)' : '0 (OK)'), { fill: act ? '#991b1b' : '#334155', size: 9, weight: 800, anchor: 'middle', mono: true });
+        }
+
+        // E220 TX
+        drawWire('M 346 298 L 346 340', !state.rfLoss, '#0284c7', 2.4);
+        gC.appendChild(elSvg('rect', { x: 264, y: 340, width: 154, height: 96, rx: 7, fill: '#f0fdf4', stroke: '#16a34a', 'stroke-width': 1.8 }));
+        txtSvg(gC, 341, 360, 'E220-900T30D TX', { fill: '#166534', size: 10, weight: 800, anchor: 'middle' });
+        txtSvg(gC, 341, 378, 'CH 70 · 920,125 MHz', { fill: '#0f172a', size: 8.5, anchor: 'middle', mono: true });
+        txtSvg(gC, 341, 394, '2,4 kbps | M0=0, M1=0', { fill: '#475569', size: 8, anchor: 'middle', mono: true });
+        txtSvg(gC, 341, 412, 'Arus puncak TX: 620 mA', { fill: '#b45309', size: 8, weight: 700, anchor: 'middle' });
+
+        // LINK RF TENGAH (klik langsung untuk putus/pulihkan)
+        var rfCol = state.rfLoss ? '#dc2626' : '#16a34a';
+        gW.appendChild(elSvg('path', { d: 'M 418 388 L 460 388 L 460 220', fill: 'none', stroke: '#15803d', 'stroke-width': 2.5 }));
+        gW.appendChild(elSvg('path', { d: 'M 656 388 L 616 388 L 616 220', fill: 'none', stroke: '#15803d', 'stroke-width': 2.5 }));
+        if (state.rfLoss) {
+          gW.appendChild(elSvg('line', { x1: 464, y1: 220, x2: 522, y2: 220, stroke: '#dc2626', 'stroke-width': 3, 'stroke-dasharray': '5 5' }));
+          gW.appendChild(elSvg('line', { x1: 554, y1: 220, x2: 612, y2: 220, stroke: '#dc2626', 'stroke-width': 3, 'stroke-dasharray': '5 5' }));
+          gC.appendChild(elSvg('circle', { cx: 538, cy: 220, r: 12, fill: '#fef2f2', stroke: '#dc2626', 'stroke-width': 2 }));
+          txtSvg(gC, 538, 225, '×', { fill: '#dc2626', size: 16, weight: 800, anchor: 'middle' });
+        } else {
+          drawWire('M 464 220 L 612 220', true, '#16a34a', 3.2);
+        }
+
+        var rfBox = elSvg('g', { class: 'click-item' });
+        rfBox.appendChild(elSvg('rect', {
+          x: 460, y: 126, width: 156, height: 74, rx: 9,
+          fill: state.rfLoss ? '#fef2f2' : '#f0fdf4',
+          stroke: rfCol, 'stroke-width': 2,
+          class: 'hit-border'
+        }));
+        txtSvg(rfBox, 538, 146, 'LINK RF CH 70', { fill: rfCol, size: 10.5, weight: 800, anchor: 'middle' });
+        txtSvg(rfBox, 538, 162, '920,125 MHz | 2,4 kbps', { fill: '#334155', size: 8.5, anchor: 'middle', mono: true });
+        rfBox.appendChild(elSvg('rect', { x: 478, y: 170, width: 120, height: 20, rx: 10, fill: rfCol }));
+        txtSvg(rfBox, 538, 184, state.rfLoss ? 'RF LOSS (Klik)' : 'RF OK (Klik)', { fill: '#ffffff', size: 8.8, weight: 800, anchor: 'middle' });
+        rfBox.addEventListener('click', toggleRf);
+        gC.appendChild(rfBox);
+
+        // BOX RX: E220 RX & ESP32 RX
+        gC.appendChild(elSvg('rect', { x: 656, y: 340, width: 146, height: 96, rx: 7, fill: '#f0fdf4', stroke: '#16a34a', 'stroke-width': 1.8 }));
+        txtSvg(gC, 729, 360, 'E220-900T30D RX', { fill: '#166534', size: 9.8, weight: 800, anchor: 'middle' });
+        txtSvg(gC, 729, 378, 'CH 70 · 920,125 MHz', { fill: '#0f172a', size: 8.2, anchor: 'middle', mono: true });
+        txtSvg(gC, 729, 394, 'Mode 0 Normal', { fill: '#475569', size: 8, anchor: 'middle', mono: true });
+        drawWire('M 729 340 L 729 298', !state.rfLoss, '#0284c7', 2.4);
+
+        gC.appendChild(elSvg('rect', { x: 656, y: 74, width: 146, height: 224, rx: 7, fill: '#eff6ff', stroke: '#2563eb', 'stroke-width': 1.8 }));
+        txtSvg(gC, 729, 92, 'ESP32 RX', { fill: '#1e40af', size: 10.5, weight: 800, anchor: 'middle' });
+        txtSvg(gC, 729, 104, 'Latching Controller', { fill: '#475569', size: 8, anchor: 'middle' });
+        txtSvg(gC, 729, 136, anyLatch ? 'LATCH: AKTIF' : 'LATCH: BERSIH', { fill: anyLatch ? '#dc2626' : '#16a34a', size: 8.8, weight: 800, anchor: 'middle', mono: true });
+        txtSvg(gC, 729, 158, 'ACK: ' + (state.buzzerAck ? 'ON' : 'OFF'), { fill: state.buzzerAck ? '#d97706' : '#64748b', size: 8.5, weight: 700, anchor: 'middle', mono: true });
+
+        // Blok Relay 8-CH & Indikator Depan
+        gC.appendChild(elSvg('rect', { x: 822, y: 56, width: 118, height: 298, rx: 7, fill: '#fef2f2', stroke: '#dc2626', 'stroke-width': 1.8 }));
+        txtSvg(gC, 881, 74, 'Relay 8-CH 5V', { fill: '#991b1b', size: 9.5, weight: 800, anchor: 'middle' });
+
+        gC.appendChild(elSvg('rect', { x: 966, y: 56, width: 128, height: 298, rx: 7, fill: '#f8fafc', stroke: '#64748b', 'stroke-width': 1.6 }));
+        txtSvg(gC, 1030, 74, 'Panel Depan RX', { fill: '#0f172a', size: 9.5, weight: 800, anchor: 'middle' });
+
+        var chs = [
+          { ch: 'CH1', name: 'Lampu P1', on: state.latchTrip[0], col: '#dc2626', type: 'lamp', st: state.latchTrip[0] ? 'LATCH ON' : 'MATI' },
+          { ch: 'CH2', name: 'Lampu P2', on: state.latchTrip[1], col: '#dc2626', type: 'lamp', st: state.latchTrip[1] ? 'LATCH ON' : 'MATI' },
+          { ch: 'CH3', name: 'Lampu P3', on: state.latchTrip[2], col: '#dc2626', type: 'lamp', st: state.latchTrip[2] ? 'LATCH ON' : 'MATI' },
+          { ch: 'CH4', name: 'Lampu P4', on: state.latchTrip[3], col: '#dc2626', type: 'lamp', st: state.latchTrip[3] ? 'LATCH ON' : 'MATI' },
+          { ch: 'CH5', name: 'Buzzer',   on: buzActive,          col: '#dc2626', type: 'buz',  st: buzActive ? 'BUNYI' : (alarmOn && state.buzzerAck ? 'ACK' : 'MATI') },
+          { ch: 'CH6', name: 'RF Loss',  on: state.rfLoss,       col: '#d97706', type: 'lamp', st: state.rfLoss ? 'PUTUS' : 'OK' },
+          { ch: 'CH7', name: 'Normal',   on: normalOn,           col: '#16a34a', type: 'lamp', st: normalOn ? 'AKTIF' : 'MATI' },
+          { ch: 'CH8', name: 'Spare',    on: false,              col: '#64748b', type: 'spare', st: 'Cadangan' }
+        ];
+
+        for (var j = 0; j < chs.length; j++) {
+          var ry = 98 + j * 34;
+          var c = chs[j];
+          // Kabel dari ESP32 RX → Relay → Panel Depan
+          drawWire('M 802 ' + ry + ' L 822 ' + ry, c.on, '#2563eb', 1.9);
+          drawWire('M 940 ' + ry + ' L 966 ' + ry, c.on, c.col, 2.3);
+
+          // Kontak mekanis NO visual di dalam Relay 8-CH
+          txtSvg(gC, 830, ry + 3, c.ch, { fill: '#334155', size: 7.8, weight: 700, mono: true });
+          gC.appendChild(elSvg('circle', { cx: 866, cy: ry, r: 2.8, fill: '#dc2626' }));
+          gC.appendChild(elSvg('circle', { cx: 916, cy: ry, r: 2.8, fill: c.on ? c.col : '#64748b' }));
+          if (c.on) {
+            gC.appendChild(elSvg('line', { x1: 866, y1: ry, x2: 916, y2: ry, stroke: c.col, 'stroke-width': 2.8 }));
+          } else {
+            gC.appendChild(elSvg('line', { x1: 866, y1: ry, x2: 911, y2: ry - 9, stroke: '#64748b', 'stroke-width': 2 }));
+          }
+
+          // Indikator Panel Depan RX
+          if (c.type === 'lamp') {
+            if (c.on) gC.appendChild(elSvg('circle', { cx: 988, cy: ry, r: 11, fill: c.col, opacity: '0.28', class: 'glow-pulse' }));
+            gC.appendChild(elSvg('circle', { cx: 988, cy: ry, r: 7.5, fill: c.on ? c.col : '#e2e8f0', stroke: '#475569', 'stroke-width': 1 }));
+          } else if (c.type === 'buz') {
+            gC.appendChild(elSvg('polygon', {
+              points: '980,' + (ry - 4) + ' 985,' + (ry - 4) + ' 992,' + (ry - 8) + ' 992,' + (ry + 8) + ' 985,' + (ry + 4) + ' 980,' + (ry + 4),
+              fill: c.on ? '#dc2626' : '#cbd5e1',
+              stroke: '#475569',
+              'stroke-width': 1,
+              class: c.on ? 'buz-shake' : ''
+            }));
+          } else {
+            gC.appendChild(elSvg('circle', { cx: 988, cy: ry, r: 6, fill: '#f1f5f9', stroke: '#94a3b8', 'stroke-dasharray': '2 2' }));
+          }
+          txtSvg(gC, 1005, ry - 1, c.name, { fill: '#0f172a', size: 8.8, weight: 800 });
+          txtSvg(gC, 1005, ry + 10, c.st, { fill: c.on ? c.col : '#64748b', size: 7.6, weight: 700, mono: true });
+        }
+
+        // Tombol fisik ACK & RESET di sudut kanan bawah BOX RX
+        var gAck = elSvg('g', { class: 'click-item' });
+        gAck.appendChild(elSvg('rect', { x: 822, y: 374, width: 126, height: 62, rx: 8, fill: state.buzzerAck ? '#fef3c7' : '#eff6ff', stroke: state.buzzerAck ? '#d97706' : '#2563eb', 'stroke-width': 1.8, class: 'hit-border' }));
+        txtSvg(gAck, 885, 399, 'ACK', { fill: '#1e40af', size: 12, weight: 800, anchor: 'middle' });
+        txtSvg(gAck, 885, 417, 'Mute Buzzer', { fill: '#475569', size: 8.5, anchor: 'middle' });
+        gAck.addEventListener('click', doAck);
+        gC.appendChild(gAck);
+
+        var gRst = elSvg('g', { class: 'click-item' });
+        gRst.appendChild(elSvg('rect', { x: 966, y: 374, width: 128, height: 62, rx: 8, fill: '#f8fafc', stroke: '#475569', 'stroke-width': 1.8, class: 'hit-border' }));
+        txtSvg(gRst, 1030, 399, 'RESET', { fill: '#0f172a', size: 12, weight: 800, anchor: 'middle' });
+        txtSvg(gRst, 1030, 417, 'Normal Sistem', { fill: '#475569', size: 8.5, anchor: 'middle' });
+        gRst.addEventListener('click', doReset);
+        gC.appendChild(gRst);
+      }
+
+      function renderSim() {
+        var anyLatch = state.latchTrip.some(Boolean);
+        var alarmOn = isAlarmActive();
+        var buzActive = alarmOn && !state.buzzerAck;
+
+        // Update badge ringkas
+        var bSys = byId('badgeSistem');
+        if (bSys) {
+          if (state.rfLoss) { bSys.className = 'badge warn'; bSys.textContent = 'SISTEM: RF LOSS'; }
+          else if (anyLatch) { bSys.className = 'badge trip'; bSys.textContent = 'SISTEM: TRIP'; }
+          else { bSys.className = 'badge ok'; bSys.textContent = 'SISTEM: NORMAL'; }
+        }
+        var bBuz = byId('badgeBuzzer');
+        if (bBuz) {
+          if (buzActive && Buzzer.enabled) { bBuz.className = 'badge trip'; bBuz.textContent = 'BUZZER: BUNYI'; }
+          else if (alarmOn && state.buzzerAck) { bBuz.className = 'badge warn'; bBuz.textContent = 'BUZZER: DI-ACK'; }
+          else { bBuz.className = 'badge'; bBuz.textContent = 'BUZZER: MATI'; }
+        }
+        var bRf = byId('badgeRf');
+        if (bRf) {
+          bRf.className = state.rfLoss ? 'badge warn' : 'badge ok';
+          bRf.textContent = state.rfLoss ? 'RF: PUTUS' : 'RF: OK';
+        }
+
+        // Update tombol P1–P4 & RF
+        for (var i = 0; i < 4; i++) {
+          var bt = byId('btnTrip' + (i + 1));
+          if (bt) {
+            bt.textContent = 'Trip P' + (i + 1) + ': ' + (state.inputTrip[i] ? 'TRIP' : 'NORMAL');
+            bt.className = 'btn btn-sm ' + (state.inputTrip[i] ? 'btn-danger' : 'btn-success');
+          }
+        }
+        var brf = byId('btnRfToggle');
+        if (brf) {
+          brf.textContent = state.rfLoss ? 'Pulihkan RF' : 'Putus Link RF';
+          brf.className = 'btn btn-sm ' + (state.rfLoss ? 'btn-success' : 'btn-amber');
+        }
+
+        updateAudio();
+        renderSimSvg();
+      }
+
+      /* ============================================================
+         5. CHECKLIST PRA-PASANG (LOCALSTORAGE AMAN)
+         ============================================================ */
+      var chkTexts = [
+        'Antena LoRa SMA-K 920 MHz terpasang di Box TX & Box RX sebelum daya masuk.',
+        'Tegangan output kedua Buck Converter LM2596 terukur 5,0 V DC sebelum dihubungkan ke ESP32 & E220.',
+        'Common ground (GND) terhubung rapi antara PSU, Buck, ESP32, E220, PC817, dan Relay.',
+        'Register kedua E220 sudah dicek ulang (C1 00 06) dengan hasil REG0=62 dan REG2=46 setelah power cycle.',
+        'Jumper M0 & M1 dikembalikan ke GND (Mode 0 Normal) pada kedua box.',
+        'Elko decoupling terpasang dekat pin VCC–GND masing-masing E220-900T30D.',
+        'Pengujian trip P1–P4, ACK buzzer, Reset, dan simulasi RF Loss sudah berjalan sesuai rencana.'
+      ];
+      var chkState = [false, false, false, false, false, false, false];
+      try {
+        var raw = localStorage.getItem('sim4p_chk_v2');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 7) chkState = parsed;
+        }
+      } catch (e) {}
+
+      function renderChecklist() {
+        var box = byId('chkList');
+        if (!box) return;
+        var done = 0;
+        box.innerHTML = chkTexts.map(function (txt, idx) {
+          var on = !!chkState[idx];
+          if (on) done++;
+          return '<label class="chk-item ' + (on ? 'done' : '') + '">' +
+            '<input type="checkbox" data-ci="' + idx + '" ' + (on ? 'checked' : '') + ' />' +
+            '<span><strong>' + (idx + 1) + '.</strong> ' + txt + '</span></label>';
+        }).join('');
+        var inputs = box.querySelectorAll('input[type="checkbox"]');
+        for (var i = 0; i < inputs.length; i++) {
+          inputs[i].addEventListener('change', function (ev) {
+            var ci = Number(ev.target.getAttribute('data-ci'));
+            chkState[ci] = ev.target.checked;
+            try { localStorage.setItem('sim4p_chk_v2', JSON.stringify(chkState)); } catch (e) {}
+            renderChecklist();
+          });
+        }
+        var b = byId('chkBadge');
+        if (b) b.textContent = done + ' / ' + chkTexts.length;
+      }
+
+      /* ============================================================
+         6. INISIALISASI EVENT
+         ============================================================ */
+      function init() {
+        Buzzer.init();
+
+        // Tab navigation
+        var tabBtns = document.querySelectorAll('.tab-btn');
+        for (var i = 0; i < tabBtns.length; i++) {
+          tabBtns[i].addEventListener('click', function () {
+            var target = this.getAttribute('data-tab');
+            var allBtns = document.querySelectorAll('.tab-btn');
+            var allPanels = document.querySelectorAll('.tab-panel');
+            for (var a = 0; a < allBtns.length; a++) allBtns[a].classList.remove('active');
+            for (var b = 0; b < allPanels.length; b++) allPanels[b].classList.remove('active');
+            this.classList.add('active');
+            var p = byId(target);
+            if (p) p.classList.add('active');
+          });
+        }
+
+        // Kontrol audio header
+        var bTes = byId('btnTesBuzzer');
+        if (bTes) {
+          bTes.addEventListener('click', function () {
+            Buzzer.unlock();
+            Buzzer.playDoubleBeep();
+            addLog('SYS', 'OK', 'Tes buzzer piezo (bip-bip 2x pendek).');
+          });
+        }
+        var bSuara = byId('btnToggleSuara');
+        if (bSuara) {
+          bSuara.addEventListener('click', function () {
+            Buzzer.unlock();
+            Buzzer.enabled = !Buzzer.enabled;
+            bSuara.textContent = Buzzer.enabled ? 'Suara: Aktif' : 'Suara: Mute';
+            updateAudio();
+            renderSim();
+          });
+        }
+
+        // Kontrol Tab 1 klik detail skematik
+        var docItems = document.querySelectorAll('#docSvg .click-item');
+        for (var d = 0; d < docItems.length; d++) {
+          docItems[d].addEventListener('click', function () {
+            var info = docDetails[this.getAttribute('data-id')];
+            if (!info) return;
+            if (byId('detTitle')) byId('detTitle').textContent = info.title;
+            if (byId('detFerrule')) byId('detFerrule').textContent = 'Ferrule: ' + info.ferrule;
+            if (byId('detPin')) byId('detPin').textContent = info.pin;
+            if (byId('detVolt')) byId('detVolt').textContent = info.volt;
+            if (byId('detColor')) byId('detColor').textContent = info.color;
+            if (byId('detNote')) byId('detNote').textContent = info.note;
+          });
+        }
+        var bResetDet = byId('btnResetDetail');
+        if (bResetDet) {
+          bResetDet.addEventListener('click', function () {
+            if (byId('detTitle')) byId('detTitle').textContent = 'Pilih komponen atau jalur kabel pada diagram di atas';
+            if (byId('detFerrule')) byId('detFerrule').textContent = 'Ferrule: —';
+            if (byId('detPin')) byId('detPin').textContent = '—';
+            if (byId('detVolt')) byId('detVolt').textContent = '—';
+            if (byId('detColor')) byId('detColor').textContent = '—';
+            if (byId('detNote')) byId('detNote').textContent = 'Klik blok atau jalur untuk membaca rincian koneksi.';
+          });
+        }
+
+        // Kontrol cepat Tab 2 Simulator
+        for (var k = 0; k < 4; k++) {
+          (function (idx) {
+            var btn = byId('btnTrip' + (idx + 1));
+            if (btn) btn.addEventListener('click', function () { togglePanel(idx); });
+          })(k);
+        }
+        if (byId('btnRfToggle')) byId('btnRfToggle').addEventListener('click', toggleRf);
+        if (byId('btnAck')) byId('btnAck').addEventListener('click', doAck);
+        if (byId('btnResetPanel')) byId('btnResetPanel').addEventListener('click', doReset);
+        if (byId('btnClearLog')) {
+          byId('btnClearLog').addEventListener('click', function () {
+            state.logs = [];
+            addLog('SYS', 'OK', 'Log kejadian dibersihkan.');
+          });
+        }
+
+        // Tombol Salin HEX
+        var copyBtns = document.querySelectorAll('.btn-copy');
+        for (var c = 0; c < copyBtns.length; c++) {
+          copyBtns[c].addEventListener('click', function () {
+            var btn = this;
+            var hex = btn.getAttribute('data-hex') || '';
+            try {
+              var ta = document.createElement('textarea');
+              ta.value = hex;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              document.body.removeChild(ta);
+            } catch (e) {}
+            btn.textContent = 'Disalin!';
+            setTimeout(function () { btn.textContent = 'Salin'; }, 1200);
+          });
+        }
+
+        // Reset Checklist
+        if (byId('btnResetChk')) {
+          byId('btnResetChk').addEventListener('click', function () {
+            chkState = [false, false, false, false, false, false, false];
+            try { localStorage.removeItem('sim4p_chk_v2'); } catch (e) {}
+            renderChecklist();
+          });
+        }
+
+        renderSim();
+        renderChecklist();
+        addLog('SYS', 'NORMAL', 'Sistem siap. CH 70 (920,125 MHz), 2,4 kbps, Link RF Normal.');
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
